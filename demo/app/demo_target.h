@@ -13,5 +13,6 @@ typedef NS_ENUM(NSUInteger, RCDemoTarget) {
 FOUNDATION_EXPORT RCDemoTarget RCDemoCurrentTarget(
     NSString * _Nullable * _Nullable machine,
     NSString * _Nullable * _Nullable build);
+FOUNDATION_EXPORT NSString *RCDemoTargetSummary(void);
 
 NS_ASSUME_NONNULL_END

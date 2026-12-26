@@ -15,6 +15,7 @@ struct ContentView: View {
     }
 
     @State private var phase: Phase = .idle
+    @State private var diagnosticLog = ""
     @AppStorage("overlayVisible") private var overlayVisible = false
 
     private var title: String {
@@ -42,6 +43,9 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
+            Text(RCDemoTargetSummary())
+                .font(.footnote)
+                .foregroundColor(.secondary)
             Text(title)
                 .foregroundColor(.secondary)
             Button(action: toggleOverlay) {
@@ -51,6 +55,15 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
+            if !diagnosticLog.isEmpty {
+                ScrollView {
+                    Text(diagnosticLog)
+                        .font(.system(.caption, design: .monospaced))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 260)
+                .padding(.horizontal, 16)
+            }
             Spacer()
         }
         .navigationTitle("Demo")
@@ -70,8 +83,21 @@ struct ContentView: View {
         run(showOverlay: !overlayVisible)
     }
 
+    private func loadDiagnosticLog() {
+        guard let directory = FileManager.default.urls(
+            for: .documentDirectory, in: .userDomainMask).first else { return }
+        let url = directory.appendingPathComponent("Demo.log")
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else {
+            diagnosticLog = "Demo.log is unavailable"
+            return
+        }
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        diagnosticLog = lines.suffix(40).joined(separator: "\n")
+    }
+
     private func run(showOverlay: Bool) {
         guard isEnabled else { return }
+        diagnosticLog = ""
         phase = .kaslr
         // Long exploit phases: keep the display from sleeping mid-run.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -81,6 +107,7 @@ struct ContentView: View {
                     phase = mapped
                     if mapped == .failed {
                         UIApplication.shared.isIdleTimerDisabled = false
+                        loadDiagnosticLog()
                     } else if mapped == .done {
                         overlayVisible = showOverlay
                         UIApplication.shared.isIdleTimerDisabled = false

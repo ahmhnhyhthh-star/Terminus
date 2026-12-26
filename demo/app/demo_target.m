@@ -41,3 +41,20 @@ RCDemoTarget RCDemoCurrentTarget(NSString **machineOut, NSString **buildOut)
     }
     return RCDemoTargetUnsupported;
 }
+
+NSString *RCDemoTargetSummary(void)
+{
+    NSString *machine = nil;
+    NSString *build = nil;
+    RCDemoTarget target = RCDemoCurrentTarget(&machine, &build);
+    NSString *name = @"unsupported";
+    switch (target) {
+        case RCDemoTargetLegacy24B156: name = @"legacy"; break;
+        case RCDemoTargetDuo24A94425: name = @"duo"; break;
+        case RCDemoTargetX1Phone24A446: name = @"x1-phone"; break;
+        case RCDemoTargetX1Pad24A446: name = @"x1-pad"; break;
+        default: break;
+    }
+    return [NSString stringWithFormat:@"%@ / %@ — %@",
+        machine.length ? machine : @"?", build.length ? build : @"?", name];
+}
