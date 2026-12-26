@@ -17,3 +17,4 @@ typedef NS_ENUM(NSInteger, DemoPhase) {
 /// hides the SpringBoard RemoteCall overlay.  Executes on a background queue;
 /// the block is called on that queue and must hop to the main queue itself.
 void RemoteCallRun(BOOL showOverlay, void (^phase)(DemoPhase phase));
+NSString *RCDemoTargetSummary(void);
